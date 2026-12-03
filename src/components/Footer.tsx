@@ -203,7 +203,7 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <a
-                  href="https://thinhvuongso.vn/ve-dtv"
+                  href="https://trannamha.com/ve-dtv"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-cam transition-colors"
@@ -213,7 +213,7 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <a
-                  href="https://thinhvuongso.vn/dieu-khoan"
+                  href="https://trannamha.com/dieu-khoan"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-cam transition-colors"
@@ -223,7 +223,7 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <a
-                  href="https://thinhvuongso.vn/bao-mat"
+                  href="https://trannamha.com/bao-mat"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-cam transition-colors"

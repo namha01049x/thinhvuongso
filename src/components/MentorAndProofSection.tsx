@@ -27,7 +27,7 @@ export const MentorAndProofSection: React.FC = () => {
             <div className="lg:col-span-5">
               <div className="relative rounded-lg overflow-hidden border-2 border-abyssal/15 bg-xanh shadow-2xl">
                 <img
-                  src="https://thinhvuongso.vn/anh/mentor-vo-hoai-nam.webp"
+                  src="https://trannamha.com/anh/mentor-vo-hoai-nam.webp"
                   alt="Mentor Trần Nam Hà - Nhà sáng lập Thịnh Vượng Số"
                   className="w-full h-[440px] sm:h-[500px] object-cover object-top"
                 />

@@ -28,7 +28,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenProgramModal }) 
       {/* Background Hall Image with Deep Abyssal Gradient Overlay */}
       <div className="absolute inset-0 pointer-events-none z-0">
         <img
-          src="https://thinhvuongso.vn/anh/c04-hoi-truong.webp"
+          src="https://trannamha.com/anh/c04-hoi-truong.webp"
           alt="Hội trường học tập Thịnh Vượng Số"
           className="w-full h-full object-cover object-center opacity-[0.12] scale-105"
         />

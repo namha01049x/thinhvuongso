@@ -1,4 +1,4 @@
-# robots.txt cho Hệ sinh thái Thịnh Vượng Số (https://thinhvuongso.vn)
+# robots.txt cho Hệ sinh thái Thịnh Vượng Số (https://trannamha.com)
 User-agent: *
 Allow: /
 Disallow: /api/
@@ -35,5 +35,5 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://thinhvuongso.vn/sitemap.xml
-Host: https://thinhvuongso.vn
+Sitemap: https://trannamha.com/sitemap.xml
+Host: https://trannamha.com

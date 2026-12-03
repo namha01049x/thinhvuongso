@@ -542,7 +542,7 @@ export const PROGRAMS_DATA: ProgramItem[] = [
     },
     previewUrl: 'https://butphataichinh.vn',
     externalUrl: 'https://butphataichinh.vn',
-    previewImage: 'https://thinhvuongso.vn/anh/trang-ban-but-pha.webp',
+    previewImage: 'https://trannamha.com/anh/trang-ban-but-pha.webp',
     forWhom: [
       'Người đi làm nhiều năm có thu nhập khá nhưng cuối năm nhìn lại không thấy tài sản tích lũy tương xứng',
       'Người tự doanh, kinh doanh nhỏ có doanh thu nhưng tiền mặt luôn căng thẳng, lẫn lộn tiền công và tiền tư',
@@ -611,7 +611,7 @@ export const PROGRAMS_DATA: ProgramItem[] = [
     },
     previewUrl: 'https://tinhhoathinhvuong.vn',
     externalUrl: 'https://tinhhoathinhvuong.vn',
-    previewImage: 'https://thinhvuongso.vn/anh/trang-ban-tinh-hoa.webp',
+    previewImage: 'https://trannamha.com/anh/trang-ban-tinh-hoa.webp',
     forWhom: [
       'Người tự doanh, chủ doanh nghiệp nhỏ, quản lý cấp cao hoặc nhà đầu tư cá nhân cần một hệ quy chiếu chuẩn để ra quyết định',
       'Người đã học nhiều nơi nhưng thiếu môi trường kỷ luật và người dẫn đường giữ nhịp hàng tuần để làm tới cùng',
@@ -684,9 +684,9 @@ export const PROGRAMS_DATA: ProgramItem[] = [
       standard: 'Chương trình nền tảng cốt lõi của hệ sinh thái Thịnh Vượng Số',
       note: 'Bước khởi đầu bắt buộc cho người muốn xây móng tài chính vững chắc',
     },
-    previewUrl: 'https://thinhvuongso.vn/chuong-trinh/binh-dan-hoc-vu-tai-chinh',
-    externalUrl: 'https://thinhvuongso.vn/chuong-trinh/binh-dan-hoc-vu-tai-chinh',
-    previewImage: 'https://thinhvuongso.vn/anh/trang-ban-binh-dan.webp',
+    previewUrl: 'https://trannamha.com/chuong-trinh/binh-dan-hoc-vu-tai-chinh',
+    externalUrl: 'https://trannamha.com/chuong-trinh/binh-dan-hoc-vu-tai-chinh',
+    previewImage: 'https://trannamha.com/anh/trang-ban-binh-dan.webp',
     forWhom: [
       'Người chưa từng ghi chép hoặc từng ghi chép chi tiêu nhiều lần nhưng bỏ cuộc vì không biết đọc số để làm gì',
       'Gia đình trẻ muốn thống nhất cách quản lý thu nhập chung – riêng và chuẩn bị quỹ tương lai cho con cái',
@@ -879,7 +879,7 @@ export const ACADEMY_SCREENS: AcademyScreen[] = [
     subtitle: 'Không sợ bỏ lỡ buổi học hay quên kiến thức quan trọng',
     description:
       'Toàn bộ các buổi học trực tiếp đều được biên tập, chia theo từng chặng và chủ đề cụ thể trên Khu Học Tập Thịnh Vượng Số để học viên dễ dàng nghe lại đúng phần mình đang vướng.',
-    image: 'https://thinhvuongso.vn/anh/hv-ban-ghi-zoom.webp',
+    image: 'https://trannamha.com/anh/hv-ban-ghi-zoom.webp',
     highlights: ['Phân loại theo từng buổi & từng chặng', 'Tốc độ phát mượt mà trên cả điện thoại và máy tính', 'Kèm tóm tắt nội dung trọng tâm của từng buổi'],
   },
   {
@@ -889,7 +889,7 @@ export const ACADEMY_SCREENS: AcademyScreen[] = [
     subtitle: 'Sẵn sàng áp dụng ngay vào con số của cá nhân và gia đình',
     description:
       'Cung cấp đầy đủ các bảng tính dòng tiền, khung kiểm kê tài sản, mẫu lập kế hoạch 6 chặng và tài liệu đọc thêm được thiết kế tối giản, dễ điền và dễ theo dõi.',
-    image: 'https://thinhvuongso.vn/anh/hv-tai-nguyen.webp',
+    image: 'https://trannamha.com/anh/hv-tai-nguyen.webp',
     highlights: ['Biểu mẫu thu - chi - nợ - tài sản thực tế', 'Tài liệu hướng dẫn từng bước rõ ràng', 'Cập nhật liên tục theo các chương trình mới'],
   },
   {
@@ -899,7 +899,7 @@ export const ACADEMY_SCREENS: AcademyScreen[] = [
     subtitle: 'Không kiểm tra lý thuyết suông · làm trực tiếp trên tình huống thật',
     description:
       'Sau mỗi chặng học, bạn thực hiện bài tập ứng dụng ngay trên dữ liệu thu nhập, chi phí và mục tiêu của chính mình để tạo ra kết quả hữu hình ngay trong khóa học.',
-    image: 'https://thinhvuongso.vn/anh/hv-bai-thuc-hanh.webp',
+    image: 'https://trannamha.com/anh/hv-bai-thuc-hanh.webp',
     highlights: ['Câu hỏi gợi mở giúp nhìn thẳng vào điểm nghẽn', 'Lưu trữ lịch sử bài làm qua từng giai đoạn', 'Nhận phản hồi để hiệu chỉnh kịp thời'],
   },
   {
@@ -909,7 +909,7 @@ export const ACADEMY_SCREENS: AcademyScreen[] = [
     subtitle: 'Biết rõ mình đã đi tới đâu và việc tiếp theo cần hoàn thành là gì',
     description:
       'Hệ thống theo dõi tỷ lệ hoàn thành bài học, số buổi đã tham gia và các mốc thực hành giúp bạn duy trì kỷ luật cá nhân xuyên suốt nhiều tháng.',
-    image: 'https://thinhvuongso.vn/anh/hv-tong-quan-tien-do.webp',
+    image: 'https://trannamha.com/anh/hv-tong-quan-tien-do.webp',
     highlights: ['Hiển thị rõ tỷ lệ hoàn thành từng học phần', 'Nhắc việc thông minh cho chặng tiếp theo', 'Đồng bộ xuyên suốt lộ trình từ Tầng 1 đến Tầng 3'],
   },
 ];
@@ -1023,22 +1023,22 @@ export const CHUYEN_SAN_ARTICLES: ChuyenSanArticle[] = [
 
 export const COMMUNITY_PHOTOS_ROW_1: CommunityPhoto[] = [
   {
-    src: 'https://thinhvuongso.vn/anh/c04-hoi-truong.webp',
+    src: 'https://trannamha.com/anh/c04-hoi-truong.webp',
     caption: 'Không gian học tập và đối thoại sâu tại hội trường Thịnh Vượng Số',
     tag: 'Hội trường ĐTV',
   },
   {
-    src: 'https://thinhvuongso.vn/anh/c10-gio-tay.webp',
+    src: 'https://trannamha.com/anh/c10-gio-tay.webp',
     caption: 'Học viên trực tiếp đặt câu hỏi và mổ xẻ bài toán thực tế',
     tag: 'Thảo luận trực tiếp',
   },
   {
-    src: 'https://thinhvuongso.vn/anh/c01-ban-dai.webp',
+    src: 'https://trannamha.com/anh/c01-ban-dai.webp',
     caption: 'Bàn tròn thảo luận chuyên sâu tại Hội Quán Tinh Hoa',
     tag: 'Hội Quán Tinh Hoa',
   },
   {
-    src: 'https://thinhvuongso.vn/anh/c05-nam-mic.webp',
+    src: 'https://trannamha.com/anh/c05-nam-mic.webp',
     caption: 'Mentor Trần Nam Hà phân tích từng tình huống tài chính & kinh doanh',
     tag: 'Mentor Trần Nam Hà',
   },
@@ -1046,22 +1046,22 @@ export const COMMUNITY_PHOTOS_ROW_1: CommunityPhoto[] = [
 
 export const COMMUNITY_PHOTOS_ROW_2: CommunityPhoto[] = [
   {
-    src: 'https://thinhvuongso.vn/anh/c06-ket-noi.webp',
+    src: 'https://trannamha.com/anh/c06-ket-noi.webp',
     caption: 'Kết nối chân thành giữa những người cùng chung hệ giá trị học thật – làm thật',
     tag: 'Kết nối học viên',
   },
   {
-    src: 'https://thinhvuongso.vn/anh/c08-cau-hoi.webp',
+    src: 'https://trannamha.com/anh/c08-cau-hoi.webp',
     caption: 'Mỗi câu hỏi của một người là bài học soi chiếu cho cả cộng đồng',
     tag: 'Gỡ nút thắt thật',
   },
   {
-    src: 'https://thinhvuongso.vn/anh/c09-vong-tron.webp',
+    src: 'https://trannamha.com/anh/c09-vong-tron.webp',
     caption: 'Vòng tròn chia sẻ và giữ nhịp rèn luyện xuyên suốt 12 tháng',
     tag: 'Giữ nhịp dài hạn',
   },
   {
-    src: 'https://thinhvuongso.vn/anh/c02-hoc-vien-cafe.webp',
+    src: 'https://trannamha.com/anh/c02-hoc-vien-cafe.webp',
     caption: 'Những buổi gặp gỡ ấm cúng tháo gỡ từng bảng số cá nhân và doanh nghiệp',
     tag: 'Đồng hành sâu',
   },
@@ -1184,7 +1184,7 @@ export function getQuizRecommendation(
       actionThisWeek:
         'Liệt kê toàn bộ các tài sản, khoản đầu tư và nguồn thu hiện có ra một trang giấy; đánh dấu rõ khoản nào đang tạo dòng tiền dương, khoản nào đang ngốn thêm tiền mặt.',
       previewDomain: 'tinhhoathinhvuong.vn',
-      previewImage: 'https://thinhvuongso.vn/anh/trang-ban-tinh-hoa.webp',
+      previewImage: 'https://trannamha.com/anh/trang-ban-tinh-hoa.webp',
     };
   }
 
@@ -1206,7 +1206,7 @@ export function getQuizRecommendation(
       actionThisWeek:
         'Xuất sao kê 90 ngày gần nhất, phân vào 3 nhóm: (1) Chi phí sống thiết yếu, (2) Chi phí tạo ra thu nhập, và (3) Chi phí cảm xúc có thể cắt giảm ngay 20%.',
       previewDomain: 'butphataichinh.vn',
-      previewImage: 'https://thinhvuongso.vn/anh/trang-ban-but-pha.webp',
+      previewImage: 'https://trannamha.com/anh/trang-ban-but-pha.webp',
     };
   }
 
@@ -1222,6 +1222,6 @@ export function getQuizRecommendation(
     actionThisWeek:
       'Mở một tài khoản hoặc hũ tích lũy riêng biệt mang tên "Quỹ Dự Phòng An Toàn" và chuyển ngay 10% khoản thu gần nhất vào đó trước khi chi tiêu bất cứ việc gì.',
     previewDomain: 'thinhvuongso.vn/chuong-trinh/binh-dan-hoc-vu-tai-chinh',
-    previewImage: 'https://thinhvuongso.vn/anh/trang-ban-binh-dan.webp',
+    previewImage: 'https://trannamha.com/anh/trang-ban-binh-dan.webp',
   };
 }
