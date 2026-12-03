@@ -6,50 +6,55 @@ rules_version = '2';
 //
 // Ứng dụng: Thịnh Vượng Số (Học viện Tài chính & Đầu tư Thực chiến)
 // Bản quyền & Mentor: Trần Nam Hà (haduka.14@gmail.com / 0981501865)
+// Xác thực: Firebase Authentication bắt buộc cho MỌI thao tác đọc/ghi
+//           (Anonymous Auth, Email/Password, Google Sign-In)
 //
 // 1. Collection: tvs_device_registries/{accountId}
 //    Document ID: accountId (SĐT học viên, VD: "0981501865")
 //    Mô tả: Quản lý thiết bị đăng nhập tập trung (tối đa 1 PC, 2 Tablet, 2 Điện thoại, 1 Tab hoạt động)
 //    Fields:
-//      - accountId: string (bắt buộc, trùng khớp với document ID, độ dài 6-32 ký tự)
-//      - desktops: list (bắt buộc, tối đa 1 phần tử thiết bị map {id, name, type, loginAt, lastActive})
-//      - tablets: list (bắt buộc, tối đa 2 phần tử thiết bị map {id, name, type, loginAt, lastActive})
-//      - mobiles: list (bắt buộc, tối đa 2 phần tử thiết bị map {id, name, type, loginAt, lastActive})
-//      - activeTab: map (tùy chọn, đối tượng {tabId, lastHeartbeat})
-//      - updatedAt: timestamp | number | string (tùy chọn, thời điểm đồng bộ gần nhất)
-//      - createdAt: timestamp | number | string (tùy chọn, thời điểm khởi tạo)
+//      - accountId: string (required, immutable, == document ID, 6-32 ký tự ^[0-9+A-Za-z_-]+$)
+//      - desktops: list (required, tối đa 1 phần tử DeviceMap)
+//      - tablets: list (required, tối đa 2 phần tử DeviceMap)
+//      - mobiles: list (required, tối đa 2 phần tử DeviceMap)
+//      - activeTab: map (optional, {tabId, lastHeartbeat, title?, url?, openedAt?})
+//      - updatedAt: timestamp | int | float | string<=64 (optional)
+//      - createdAt: timestamp | int | float | string<=64 (optional, immutable)
 //
 // 2. Collection: tvs_students/{accountId}
 //    Document ID: accountId (SĐT học viên, VD: "0981501865")
 //    Mô tả: Quản lý hồ sơ học viên, khóa học đã đăng ký, mã kích hoạt và tiến độ
 //    Fields:
-//      - id: string (bắt buộc, trùng khớp với accountId)
-//      - phone: string (bắt buộc, SĐT định danh học viên)
-//      - name: string (bắt buộc, họ tên học viên, 2-100 ký tự)
-//      - email: string (tùy chọn, email học viên)
-//      - course: string (bắt buộc, mã khóa học: all, but-pha, tinh-hoa, binh-dan...)
-//      - courseName: string (tùy chọn, tên hiển thị khóa học)
-//      - pin: string (tùy chọn, mã PIN bảo mật)
-//      - isActivated: bool (bắt buộc, trạng thái kích hoạt)
-//      - licenseCode: string (tùy chọn, mã bản quyền học viện)
-//      - registeredAt: string | timestamp (tùy chọn)
-//      - completedLessons: list (tùy chọn, danh sách ID bài học đã hoàn thành)
-//      - role: string (tùy chọn: student, mentor, admin)
-//      - updatedAt: timestamp | number | string (tùy chọn)
+//      - id: string (required, immutable, == accountId, 6-32 ký tự)
+//      - phone: string (required, immutable, == accountId, 8-20 ký tự ^[0-9+]+$)
+//      - name: string (required, 2-100 ký tự)
+//      - email: string (optional, chuỗi rỗng hoặc định dạng email hợp lệ <= 128 ký tự)
+//      - course: string (required, enum: 'but-pha' | 'binh-dan' | 'tinh-hoa' | 'all')
+//      - courseName: string (optional, <= 100 ký tự)
+//      - pin: string (optional, <= 128 ký tự — hỗ trợ cả PIN và mã băm SHA-256 64 ký tự)
+//      - isActivated: bool (required; học viên chỉ được đặt true khi có mã bản quyền hợp lệ đã claim)
+//      - licenseCode: string (optional, <= 64 ký tự)
+//      - registeredAt: timestamp | string<=64 (optional, immutable)
+//      - registeredDateFormatted: string (optional, <= 50 ký tự)
+//      - completedLessons: list (optional, tối đa 300 phần tử)
+//      - role: string (optional, enum: 'student' | 'mentor' | 'admin'; học viên chỉ được 'student')
+//      - uid: string (optional, immutable, <= 128 ký tự, phải khớp request.auth.uid khi tạo)
+//      - updatedAt: timestamp | int | float | string<=64 (optional)
+//      - lastLogin: timestamp | int | float | string<=64 (optional)
 //
 // 3. Collection: tvs_license_keys/{licenseCode}
 //    Document ID: licenseCode (Mã bản quyền, VD: "TVS-BP-8899-2026", "TVS-VIP-9999-2026")
 //    Mô tả: Quản lý mã bản quyền khóa học độc quyền Thịnh Vượng Số
 //    Fields:
-//      - code: string (bắt buộc, trùng khớp với licenseCode document ID, 6-64 ký tự)
-//      - course: string (bắt buộc: 'but-pha', 'binh-dan', 'tinh-hoa', 'all')
-//      - courseName: string (bắt buộc, tên hiển thị khóa học)
-//      - createdAt: timestamp | string (bắt buộc, thời điểm khởi tạo mã)
-//      - isUsed: bool (bắt buộc, trạng thái đã kích hoạt)
-//      - usedByPhone: string | null (tùy chọn, SĐT học viên kích hoạt, 8-20 ký tự)
-//      - usedByName: string | null (tùy chọn, họ tên học viên kích hoạt, 2-100 ký tự)
-//      - usedAt: timestamp | string | null (tùy chọn, thời điểm kích hoạt)
-//      - updatedAt: timestamp | string | number | null (tùy chọn)
+//      - code: string (required, immutable, == licenseCode, 6-64 ký tự ^[0-9A-Za-z_-]+$)
+//      - course: string (required, immutable với học viên, enum: 'but-pha' | 'binh-dan' | 'tinh-hoa' | 'all')
+//      - courseName: string (required, immutable với học viên, 2-100 ký tự)
+//      - createdAt: timestamp | string<=64 (required, immutable với học viên)
+//      - isUsed: bool (required; học viên chỉ được chuyển một chiều false -> true)
+//      - usedByPhone: string | null (optional; bắt buộc khi claim, 8-20 ký tự ^[0-9+]+$)
+//      - usedByName: string | null (optional; bắt buộc khi claim, 2-100 ký tự)
+//      - usedAt: timestamp | string<=64 | null (optional; bắt buộc khi claim)
+//      - updatedAt: timestamp | int | float | string<=64 | null (optional)
 //
 // ===============================================================
 
@@ -60,18 +65,21 @@ service cloud.firestore {
     // Helper Functions: Authentication & Authorization
     // ===============================================================
 
-    // Kiểm tra người dùng đã xác thực Firebase Auth
+    // Bắt buộc xác thực Firebase Auth (Anonymous, Email/Password hoặc Google Sign-In)
     function isAuthenticated() {
       return request.auth != null;
     }
 
     // Kiểm tra quyền Quản trị viên (Admin / Mentor Trần Nam Hà)
-    // Dựa trên custom claims hoặc email/SĐT bootstrap được xác minh
+    // Chỉ tin cậy custom claims hoặc email/SĐT bootstrap đã được xác minh trong auth token
     function isAdmin() {
       return isAuthenticated() && (
         (request.auth.token.keys().hasAny(['admin']) && request.auth.token.admin == true) ||
         (request.auth.token.keys().hasAny(['role']) && request.auth.token.role == 'admin') ||
-        (request.auth.token.keys().hasAny(['email']) && request.auth.token.email == 'haduka.14@gmail.com') ||
+        (request.auth.token.keys().hasAny(['email']) &&
+         request.auth.token.email == 'haduka.14@gmail.com' &&
+         request.auth.token.keys().hasAny(['email_verified']) &&
+         request.auth.token.email_verified == true) ||
         (request.auth.token.keys().hasAny(['phone_number']) && (
           request.auth.token.phone_number == '+84981501865' ||
           request.auth.token.phone_number == '0981501865'
@@ -91,7 +99,32 @@ service cloud.firestore {
       );
     }
 
-    // Kiểm tra định dạng accountId an toàn (chuỗi SĐT hoặc mã học viên hợp lệ, chống path traversal)
+    // Bảo vệ trường uid khi tạo mới (nếu có trường uid thì phải khớp request.auth.uid)
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    // Bảo vệ trường uid không bị thay đổi khi cập nhật
+    function uidNotModified() {
+      return !('uid' in resource.data) ||
+        ('uid' in request.resource.data && request.resource.data.uid == resource.data.uid);
+    }
+
+    // Kiểm tra các trường bất biến không bị sửa đổi khi cập nhật
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Kiểm tra giá trị thời gian hợp lệ và có giới hạn kích thước chuỗi (chống DoS 1MB)
+    function isValidTimestampOrDate(val) {
+      return val is timestamp ||
+        val is int ||
+        val is float ||
+        (val is string && val.size() <= 64);
+    }
+
+    // Kiểm tra định dạng accountId an toàn (chống path traversal)
     function isValidAccountId(accountId) {
       return accountId is string &&
         accountId.size() >= 6 &&
@@ -99,19 +132,29 @@ service cloud.firestore {
         accountId.matches('^[0-9+A-Za-z_-]+$');
     }
 
+    // Kiểm tra định dạng số điện thoại hợp lệ
+    function isValidPhone(phone) {
+      return phone is string &&
+        phone.size() >= 8 &&
+        phone.size() <= 20 &&
+        phone.matches('^[0-9+]+$');
+    }
+
     // Kiểm tra hồ sơ có thuộc sở hữu của Mentor Trần Nam Hà hay không
     function isMentorProfile(accountId) {
       return accountId == '0981501865' ||
+        accountId == '+84981501865' ||
         (resource != null && (
-          (resource.data.keys().hasAny(['phone']) && resource.data.phone == '0981501865') ||
+          (resource.data.keys().hasAny(['phone']) && (resource.data.phone == '0981501865' || resource.data.phone == '+84981501865')) ||
           (resource.data.keys().hasAny(['email']) && resource.data.email == 'haduka.14@gmail.com') ||
-          (resource.data.keys().hasAny(['licenseCode']) && resource.data.licenseCode == 'TVS-MASTER-NAMHA')
+          (resource.data.keys().hasAny(['licenseCode']) && resource.data.licenseCode == 'TVS-MASTER-NAMHA') ||
+          (resource.data.keys().hasAny(['role']) && resource.data.role in ['admin', 'mentor'])
         ));
     }
 
     // Kiểm tra hành vi mạo danh tài khoản hoặc đặc quyền Mentor Trần Nam Hà
     function isAttemptingMentorSpoof() {
-      return (request.resource.data.keys().hasAny(['phone']) && request.resource.data.phone == '0981501865') ||
+      return (request.resource.data.keys().hasAny(['phone']) && (request.resource.data.phone == '0981501865' || request.resource.data.phone == '+84981501865')) ||
         (request.resource.data.keys().hasAny(['email']) && request.resource.data.email == 'haduka.14@gmail.com') ||
         (request.resource.data.keys().hasAny(['licenseCode']) && request.resource.data.licenseCode == 'TVS-MASTER-NAMHA') ||
         (request.resource.data.keys().hasAny(['role']) && request.resource.data.role in ['admin', 'mentor']);
@@ -121,51 +164,56 @@ service cloud.firestore {
     // Helper Functions: Device Registry Validation
     // ===============================================================
 
-    // Kiểm tra cấu trúc 1 thiết bị hợp lệ (desktop, tablet hoặc mobile)
+    // Kiểm tra cấu trúc 1 thiết bị hợp lệ (desktop, tablet hoặc mobile) với giới hạn độ dài chặt chẽ
     function isValidDeviceMap(dev) {
       return dev is map &&
         dev.keys().hasAll(['id', 'name', 'type']) &&
         dev.keys().hasOnly(['id', 'name', 'type', 'loginAt', 'lastActive', 'browser', 'os']) &&
         dev.id is string && dev.id.size() > 0 && dev.id.size() <= 128 &&
         dev.name is string && dev.name.size() > 0 && dev.name.size() <= 128 &&
-        dev.type is string && dev.type.size() > 0 && dev.type.size() <= 32 &&
-        (!('loginAt' in dev) || dev.loginAt is timestamp || dev.loginAt is string || dev.loginAt is number) &&
-        (!('lastActive' in dev) || dev.lastActive is timestamp || dev.lastActive is string || dev.lastActive is number);
+        dev.type is string && dev.type in ['desktop', 'tablet', 'mobile'] &&
+        (!('loginAt' in dev) || isValidTimestampOrDate(dev.loginAt)) &&
+        (!('lastActive' in dev) || isValidTimestampOrDate(dev.lastActive)) &&
+        (!('browser' in dev) || (dev.browser is string && dev.browser.size() <= 64)) &&
+        (!('os' in dev) || (dev.os is string && dev.os.size() <= 64));
     }
 
     // Ràng buộc danh sách Desktop: tối đa 1 máy tính
-    function isValidDesktopList(list) {
-      return list is list &&
-        list.size() <= 1 &&
-        (list.size() == 0 || isValidDeviceMap(list[0]));
+    function isValidDesktopList(items) {
+      return items is list &&
+        items.size() <= 1 &&
+        (items.size() == 0 || isValidDeviceMap(items[0]));
     }
 
     // Ràng buộc danh sách Tablet: tối đa 2 máy tính bảng
-    function isValidTabletList(list) {
-      return list is list &&
-        list.size() <= 2 &&
-        (list.size() == 0 || isValidDeviceMap(list[0])) &&
-        (list.size() <= 1 || isValidDeviceMap(list[1]));
+    function isValidTabletList(items) {
+      return items is list &&
+        items.size() <= 2 &&
+        (items.size() == 0 || isValidDeviceMap(items[0])) &&
+        (items.size() <= 1 || isValidDeviceMap(items[1]));
     }
 
     // Ràng buộc danh sách Mobile: tối đa 2 điện thoại
-    function isValidMobileList(list) {
-      return list is list &&
-        list.size() <= 2 &&
-        (list.size() == 0 || isValidDeviceMap(list[0])) &&
-        (list.size() <= 1 || isValidDeviceMap(list[1]));
+    function isValidMobileList(items) {
+      return items is list &&
+        items.size() <= 2 &&
+        (items.size() == 0 || isValidDeviceMap(items[0])) &&
+        (items.size() <= 1 || isValidDeviceMap(items[1]));
     }
 
-    // Ràng buộc cấu trúc ActiveTab (tối đa 1 tab)
+    // Ràng buộc cấu trúc ActiveTab (tối đa 1 tab, giới hạn kích thước mọi trường)
     function isValidActiveTab(tab) {
       return tab is map &&
         tab.keys().hasAll(['tabId', 'lastHeartbeat']) &&
         tab.keys().hasOnly(['tabId', 'lastHeartbeat', 'title', 'url', 'openedAt']) &&
         tab.tabId is string && tab.tabId.size() > 0 && tab.tabId.size() <= 128 &&
-        (tab.lastHeartbeat is timestamp || tab.lastHeartbeat is number || tab.lastHeartbeat is string);
+        isValidTimestampOrDate(tab.lastHeartbeat) &&
+        (!('title' in tab) || (tab.title is string && tab.title.size() <= 200)) &&
+        (!('url' in tab) || (tab.url is string && tab.url.size() <= 512)) &&
+        (!('openedAt' in tab) || isValidTimestampOrDate(tab.openedAt));
     }
 
-    // Domain Validator: Kiểm tra tính toàn vẹn của Registry thiết bị
+    // Domain Validator: Kiểm tra tính toàn vẹn của Registry thiết bị (dùng cho cả create và update)
     function isValidDeviceRegistry(data, accountId) {
       return data.keys().hasAll(['accountId', 'desktops', 'tablets', 'mobiles']) &&
         data.keys().hasOnly(['accountId', 'desktops', 'tablets', 'mobiles', 'activeTab', 'updatedAt', 'createdAt']) &&
@@ -176,50 +224,64 @@ service cloud.firestore {
         isValidTabletList(data.tablets) &&
         isValidMobileList(data.mobiles) &&
         (!('activeTab' in data) || isValidActiveTab(data.activeTab)) &&
-        (!('updatedAt' in data) || data.updatedAt is timestamp || data.updatedAt is number || data.updatedAt is string) &&
-        (!('createdAt' in data) || data.createdAt is timestamp || data.createdAt is number || data.createdAt is string);
+        (!('updatedAt' in data) || isValidTimestampOrDate(data.updatedAt)) &&
+        (!('createdAt' in data) || isValidTimestampOrDate(data.createdAt));
     }
 
     // ===============================================================
     // Helper Functions: Student Profile Validation
     // ===============================================================
 
-    // Kiểm tra định dạng email
+    // Kiểm tra định dạng email hợp lệ
     function isValidEmail(email) {
       return email is string &&
         email.size() <= 128 &&
         email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
     }
 
-    // Kiểm tra danh sách bài học đã hoàn thành
+    // Kiểm tra danh sách bài học đã hoàn thành (giới hạn kích thước chống DoS)
     function isValidCompletedLessons(lessons) {
-      return lessons is list && lessons.size() <= 300;
+      return lessons is list &&
+        lessons.size() <= 300 &&
+        (lessons.size() == 0 || (lessons[0] is string && lessons[0].size() <= 64));
     }
 
-    // Domain Validator: Kiểm tra hồ sơ học viên
+    // Kiểm tra mã bản quyền đã được claim hợp lệ trên Firestore cho đúng SĐT và khóa học
+    function hasValidClaimedLicense(data) {
+      return ('licenseCode' in data) &&
+        isValidLicenseCode(data.licenseCode) &&
+        data.licenseCode != 'TVS-MASTER-NAMHA' &&
+        exists(/databases/$(database)/documents/tvs_license_keys/$(data.licenseCode)) &&
+        get(/databases/$(database)/documents/tvs_license_keys/$(data.licenseCode)).data.isUsed == true &&
+        get(/databases/$(database)/documents/tvs_license_keys/$(data.licenseCode)).data.usedByPhone == data.phone &&
+        get(/databases/$(database)/documents/tvs_license_keys/$(data.licenseCode)).data.course == data.course;
+    }
+
+    // Domain Validator: Kiểm tra hồ sơ học viên (dùng cho cả create và update)
     function isValidStudent(data, accountId) {
       return data.keys().hasAll(['id', 'phone', 'name', 'course', 'isActivated']) &&
         data.keys().hasOnly([
           'id', 'phone', 'name', 'email', 'course', 'courseName',
           'pin', 'isActivated', 'licenseCode', 'registeredAt',
           'registeredDateFormatted', 'completedLessons', 'role',
-          'updatedAt', 'lastLogin'
+          'uid', 'updatedAt', 'lastLogin'
         ]) &&
         data.id is string && data.id == accountId && isValidAccountId(data.id) &&
-        data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 20 &&
+        isValidPhone(data.phone) && data.phone == accountId &&
         data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
-        data.course is string && data.course.size() >= 2 && data.course.size() <= 50 &&
+        data.course is string && data.course in ['but-pha', 'binh-dan', 'tinh-hoa', 'all'] &&
         data.isActivated is bool &&
-        (!('email' in data) || isValidEmail(data.email)) &&
+        (!('email' in data) || data.email == '' || isValidEmail(data.email)) &&
         (!('courseName' in data) || (data.courseName is string && data.courseName.size() <= 100)) &&
-        (!('pin' in data) || (data.pin is string && data.pin.size() >= 4 && data.pin.size() <= 32)) &&
+        (!('pin' in data) || (data.pin is string && data.pin.size() <= 128)) &&
         (!('licenseCode' in data) || (data.licenseCode is string && data.licenseCode.size() <= 64)) &&
         (!('role' in data) || (data.role is string && data.role in ['student', 'mentor', 'admin'])) &&
+        (!('uid' in data) || (data.uid is string && data.uid.size() > 0 && data.uid.size() <= 128)) &&
         (!('completedLessons' in data) || isValidCompletedLessons(data.completedLessons)) &&
-        (!('registeredAt' in data) || data.registeredAt is timestamp || data.registeredAt is string) &&
+        (!('registeredAt' in data) || isValidTimestampOrDate(data.registeredAt)) &&
         (!('registeredDateFormatted' in data) || (data.registeredDateFormatted is string && data.registeredDateFormatted.size() <= 50)) &&
-        (!('updatedAt' in data) || data.updatedAt is timestamp || data.updatedAt is number || data.updatedAt is string) &&
-        (!('lastLogin' in data) || data.lastLogin is timestamp || data.lastLogin is number || data.lastLogin is string);
+        (!('updatedAt' in data) || isValidTimestampOrDate(data.updatedAt)) &&
+        (!('lastLogin' in data) || isValidTimestampOrDate(data.lastLogin));
     }
 
     // ===============================================================
@@ -234,7 +296,7 @@ service cloud.firestore {
         licenseCode.matches('^[0-9A-Za-z_-]+$');
     }
 
-    // Domain Validator: Kiểm tra tính toàn vẹn của License Key
+    // Domain Validator: Kiểm tra tính toàn vẹn của License Key (dùng cho cả create và update)
     function isValidLicenseKey(data, licenseCode) {
       return data.keys().hasAll(['code', 'course', 'courseName', 'createdAt', 'isUsed']) &&
         data.keys().hasOnly([
@@ -249,30 +311,34 @@ service cloud.firestore {
         data.courseName is string &&
         data.courseName.size() >= 2 &&
         data.courseName.size() <= 100 &&
-        (data.createdAt is timestamp || (data.createdAt is string && data.createdAt.size() <= 50)) &&
+        (data.createdAt is timestamp || (data.createdAt is string && data.createdAt.size() <= 64)) &&
         data.isUsed is bool &&
-        (!('usedByPhone' in data) || data.usedByPhone == null || (data.usedByPhone is string && data.usedByPhone.size() >= 8 && data.usedByPhone.size() <= 20)) &&
+        (!('usedByPhone' in data) || data.usedByPhone == null || isValidPhone(data.usedByPhone)) &&
         (!('usedByName' in data) || data.usedByName == null || (data.usedByName is string && data.usedByName.size() >= 2 && data.usedByName.size() <= 100)) &&
-        (!('usedAt' in data) || data.usedAt == null || data.usedAt is timestamp || (data.usedAt is string && data.usedAt.size() <= 50)) &&
-        (!('updatedAt' in data) || data.updatedAt == null || data.updatedAt is timestamp || (data.updatedAt is string && data.updatedAt.size() <= 50) || data.updatedAt is number);
+        (!('usedAt' in data) || data.usedAt == null || data.usedAt is timestamp || (data.usedAt is string && data.usedAt.size() <= 64)) &&
+        (!('updatedAt' in data) || data.updatedAt == null || isValidTimestampOrDate(data.updatedAt));
     }
 
-    // Kiểm tra học viên kích hoạt mã bản quyền hợp lệ (Claiming)
+    // Kiểm tra học viên kích hoạt mã bản quyền chưa sử dụng (chống claim đúp, chống sửa mã đã dùng)
     function isStudentClaimingLicense() {
-      return resource.data.isUsed == false &&
+      return isAuthenticated() &&
+        resource.data.isUsed == false &&
         request.resource.data.isUsed == true &&
-        request.resource.data.code == resource.data.code &&
-        request.resource.data.course == resource.data.course &&
-        request.resource.data.courseName == resource.data.courseName &&
-        request.resource.data.createdAt == resource.data.createdAt &&
+        areImmutableFieldsUnchanged(['code', 'course', 'courseName', 'createdAt']) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'isUsed', 'usedByPhone', 'usedByName', 'usedAt', 'updatedAt'
+        ]) &&
         ('usedByPhone' in request.resource.data) &&
-        request.resource.data.usedByPhone is string &&
-        request.resource.data.usedByPhone.size() >= 8 &&
-        request.resource.data.usedByPhone.size() <= 20 &&
+        isValidPhone(request.resource.data.usedByPhone) &&
+        request.resource.data.usedByPhone != '0981501865' &&
+        request.resource.data.usedByPhone != '+84981501865' &&
         ('usedByName' in request.resource.data) &&
         request.resource.data.usedByName is string &&
         request.resource.data.usedByName.size() >= 2 &&
-        request.resource.data.usedByName.size() <= 100;
+        request.resource.data.usedByName.size() <= 100 &&
+        ('usedAt' in request.resource.data) &&
+        request.resource.data.usedAt != null &&
+        (request.resource.data.usedAt is timestamp || (request.resource.data.usedAt is string && request.resource.data.usedAt.size() <= 64));
     }
 
     // ===============================================================
@@ -280,36 +346,38 @@ service cloud.firestore {
     // ===============================================================
     match /tvs_device_registries/{accountId} {
 
-      // Cho phép đọc đơn lẻ theo mã học viên cụ thể nếu hợp lệ hoặc chính chủ/Admin
-      // Nghiêm cấm liệt kê toàn bộ collection (chống lộ danh bạ thiết bị học viên)
-      allow get: if isValidAccountId(accountId) && (
-        isAdmin() ||
-        isAccountOwner(accountId) ||
-        (request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous') ||
-        request.auth == null
-      );
-
-      allow list: if isAdmin();
-
-      // Cho phép đăng ký thiết bị mới khi dữ liệu thỏa mãn chính xác các giới hạn
-      allow create: if isValidAccountId(accountId) &&
-        isValidDeviceRegistry(request.resource.data, accountId) &&
+      // Đọc đơn lẻ theo accountId: bắt buộc đã xác thực Firebase Auth
+      // Bảo vệ registry của Mentor Trần Nam Hà chỉ cho Admin/chính chủ
+      allow get: if isAuthenticated() &&
+        isValidAccountId(accountId) &&
         (
           isAdmin() ||
           isAccountOwner(accountId) ||
-          (request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous') ||
-          request.auth == null
+          (accountId != '0981501865' && accountId != '+84981501865')
         );
 
-      // Cập nhật danh sách thiết bị: bắt buộc dữ liệu mới tiếp tục hợp lệ và không được tráo đổi accountId
-      allow update: if isValidAccountId(accountId) &&
+      // Nghiêm cấm liệt kê toàn bộ collection (chống lộ danh bạ thiết bị)
+      allow list: if isAdmin();
+
+      // Tạo mới registry thiết bị: bắt buộc xác thực & đúng schema giới hạn thiết bị
+      allow create: if isAuthenticated() &&
+        isValidAccountId(accountId) &&
         isValidDeviceRegistry(request.resource.data, accountId) &&
-        request.resource.data.accountId == resource.data.accountId &&
         (
           isAdmin() ||
           isAccountOwner(accountId) ||
-          (request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous') ||
-          request.auth == null
+          (accountId != '0981501865' && accountId != '+84981501865')
+        );
+
+      // Cập nhật registry thiết bị: bắt buộc xác thực, giữ nguyên accountId/createdAt & đúng schema
+      allow update: if isAuthenticated() &&
+        isValidAccountId(accountId) &&
+        isValidDeviceRegistry(request.resource.data, accountId) &&
+        areImmutableFieldsUnchanged(['accountId', 'createdAt']) &&
+        (
+          isAdmin() ||
+          isAccountOwner(accountId) ||
+          (accountId != '0981501865' && accountId != '+84981501865')
         );
 
       // Chỉ quản trị viên mới có quyền xóa tài liệu quản lý thiết bị
@@ -321,21 +389,27 @@ service cloud.firestore {
     // ===============================================================
     match /tvs_students/{accountId} {
 
-      // Đọc thông tin học viên: Cho phép xem theo ID cụ thể nếu hợp lệ
-      // Nghiêm cấm liệt kê danh sách toàn bộ học viên nếu không phải Admin (Bảo vệ PII)
-      allow get: if isValidAccountId(accountId) && (
-        isAdmin() ||
-        isAccountOwner(accountId) ||
-        (request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous') ||
-        request.auth == null
-      );
+      // Đọc hồ sơ học viên đơn lẻ: bắt buộc xác thực Firebase Auth
+      // Bảo vệ PII của Mentor Trần Nam Hà trước mọi tài khoản không phải Admin
+      allow get: if isAuthenticated() &&
+        isValidAccountId(accountId) &&
+        (
+          isAdmin() ||
+          isAccountOwner(accountId) ||
+          !isMentorProfile(accountId)
+        );
 
+      // Nghiêm cấm liệt kê toàn bộ danh sách học viên nếu không phải Admin (Bảo vệ PII)
       allow list: if isAdmin();
 
       // Tạo hồ sơ học viên mới:
-      // Tuyệt đối không cho phép tạo đè hoặc mạo danh tài khoản Mentor Trần Nam Hà nếu không phải Admin
-      allow create: if isValidAccountId(accountId) &&
+      // 1. Bắt buộc xác thực Firebase Auth và tuân thủ nghiêm ngặt schema
+      // 2. Chống mạo danh Mentor Trần Nam Hà và chống leo thang role
+      // 3. Học viên chỉ được tạo hồ sơ ở trạng thái isActivated == true nếu đã claim mã bản quyền hợp lệ cho đúng SĐT & khóa học
+      allow create: if isAuthenticated() &&
+        isValidAccountId(accountId) &&
         isValidStudent(request.resource.data, accountId) &&
+        uidUnchanged() &&
         (
           isAdmin() ||
           (
@@ -343,32 +417,38 @@ service cloud.firestore {
             !isAttemptingMentorSpoof() &&
             (!('role' in request.resource.data) || request.resource.data.role == 'student') &&
             (
-              isAccountOwner(accountId) ||
-              (request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous') ||
-              request.auth == null
+              request.resource.data.isActivated == false ||
+              hasValidClaimedLicense(request.resource.data)
             )
           )
         );
 
       // Cập nhật hồ sơ học viên:
-      // 1. Không cho phép ghi đè tài khoản Mentor Trần Nam Hà nếu không có quyền Admin
-      // 2. Không cho phép thay đổi ID định danh (accountId) hoặc tự phong vai trò Admin/Mentor
-      // 3. Toàn bộ dữ liệu sau cập nhật phải tuân thủ nghiêm ngặt schema
-      allow update: if isValidAccountId(accountId) &&
+      // 1. Bắt buộc xác thực Firebase Auth và tuân thủ nghiêm ngặt schema sau cập nhật
+      // 2. Bất biến: id, phone, registeredAt, uid
+      // 3. Không cho phép sửa hồ sơ Mentor Trần Nam Hà hoặc tự nâng role
+      // 4. Không cho phép tự bật isActivated hoặc đổi course trừ khi có mã bản quyền hợp lệ đã claim đúng SĐT & khóa học
+      allow update: if isAuthenticated() &&
+        isValidAccountId(accountId) &&
         isValidStudent(request.resource.data, accountId) &&
-        request.resource.data.id == resource.data.id &&
+        areImmutableFieldsUnchanged(['id', 'phone', 'registeredAt']) &&
+        uidNotModified() &&
         (
           isAdmin() ||
           (
             !isMentorProfile(accountId) &&
             !isAttemptingMentorSpoof() &&
-            (!('role' in request.resource.data) || request.resource.data.role == resource.data.role) &&
-            (!('isActivated' in request.resource.data) || request.resource.data.isActivated == resource.data.isActivated) &&
-            (!('course' in request.resource.data) || request.resource.data.course == resource.data.course) &&
+            (!('role' in request.resource.data) || request.resource.data.role == 'student') &&
             (
-              isAccountOwner(accountId) ||
-              (request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous') ||
-              request.auth == null
+              (
+                request.resource.data.isActivated == resource.data.isActivated &&
+                request.resource.data.course == resource.data.course &&
+                (!('licenseCode' in resource.data) || request.resource.data.licenseCode == resource.data.licenseCode)
+              ) ||
+              (
+                request.resource.data.isActivated == true &&
+                hasValidClaimedLicense(request.resource.data)
+              )
             )
           )
         );
@@ -382,11 +462,10 @@ service cloud.firestore {
     // ===============================================================
     match /tvs_license_keys/{licenseCode} {
 
-      // Tra cứu từng mã bản quyền cụ thể: Bất kỳ ai cũng có thể tra cứu mã theo ID chính xác
-      // (để học viên/client kiểm tra và kích hoạt mã được cấp).
-      // NGHIÊM CẤM liệt kê toàn bộ collection (chống cào quét / vét trộm mã bản quyền).
-      allow get: if isValidLicenseCode(licenseCode);
+      // Tra cứu từng mã bản quyền cụ thể: bắt buộc xác thực Firebase Auth
+      allow get: if isAuthenticated() && isValidLicenseCode(licenseCode);
 
+      // Nghiêm cấm liệt kê toàn bộ collection (chống vét cạn mã bản quyền)
       allow list: if isAdmin();
 
       // Chỉ quản trị viên mới có quyền tạo mới mã bản quyền
@@ -395,14 +474,10 @@ service cloud.firestore {
         isValidLicenseKey(request.resource.data, licenseCode);
 
       // Cập nhật mã bản quyền:
-      // 1. Quản trị viên có toàn quyền cập nhật
-      // 2. Học viên kích hoạt mã bản quyền chưa sử dụng:
-      //    - Trạng thái hiện tại: chưa dùng (isUsed == false)
-      //    - Trạng thái mới: chuyển thành đã dùng (isUsed == true)
-      //    - Không được thay đổi mã, khóa học, tên khóa học, ngày tạo
-      //    - Bắt buộc cung cấp SĐT (8-20 ký tự) và họ tên học viên (2-100 ký tự)
-      //    - Khi mã đã kích hoạt (isUsed == true), người dùng thường không thể sửa đổi tiếp
-      allow update: if isValidLicenseCode(licenseCode) &&
+      // 1. Quản trị viên có toàn quyền cập nhật (vẫn bắt buộc hợp lệ schema)
+      // 2. Học viên đã xác thực chỉ được kích hoạt mã chưa dùng (isUsed: false -> true) 1 lần duy nhất
+      allow update: if isAuthenticated() &&
+        isValidLicenseCode(licenseCode) &&
         isValidLicenseKey(request.resource.data, licenseCode) &&
         (
           isAdmin() ||

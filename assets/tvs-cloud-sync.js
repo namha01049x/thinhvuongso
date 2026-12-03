@@ -85,9 +85,6 @@
 
       console.log('✅ [TVS Cloud] Đã kết nối thành công tới Google Firebase Firestore & Auth (Dự án: ' + cfg.projectId + ')');
       updateCloudIndicator(true, cfg.projectId);
-      try {
-        TVS_CLOUD.seedDefaultLicenseKeysAsync();
-      } catch(e) {}
       return true;
     } catch(err) {
       console.error('❌ [TVS Cloud] Lỗi khởi tạo Firebase:', err);
@@ -172,7 +169,10 @@
       return Promise.resolve({ desktops: [], tablets: [], mobiles: [] });
     }
 
-    return TVS_CLOUD.db.collection('tvs_device_registries').doc(acc).get()
+    return TVS_CLOUD.ensureAuthAsync()
+      .then(function() {
+        return TVS_CLOUD.db.collection('tvs_device_registries').doc(acc).get();
+      })
       .then(function(doc) {
         if (doc.exists) {
           var data = doc.data() || {};
@@ -221,7 +221,10 @@
       updatedAt: window.firebase.firestore.FieldValue.serverTimestamp()
     };
 
-    return TVS_CLOUD.db.collection('tvs_device_registries').doc(acc).set(payload, { merge: true })
+    return TVS_CLOUD.ensureAuthAsync()
+      .then(function() {
+        return TVS_CLOUD.db.collection('tvs_device_registries').doc(acc).set(payload, { merge: true });
+      })
       .then(function() {
         console.log('☁️ [TVS Cloud] Đã đồng bộ danh sách thiết bị lên Google Cloud cho tài khoản:', acc);
       })
@@ -245,45 +248,48 @@
     TVS_CLOUD.currentAccountId = acc;
     var curDevId = (typeof window.getOrGenerateDeviceId === 'function') ? window.getOrGenerateDeviceId() : null;
 
-    TVS_CLOUD.activeUnsubscribe = TVS_CLOUD.db.collection('tvs_device_registries').doc(acc)
-      .onSnapshot(function(doc) {
-        if (!doc.exists) return;
-        var data = doc.data() || {};
-        var reg = {
-          desktops: Array.isArray(data.desktops) ? data.desktops : [],
-          tablets: Array.isArray(data.tablets) ? data.tablets : [],
-          mobiles: Array.isArray(data.mobiles) ? data.mobiles : []
-        };
+    TVS_CLOUD.ensureAuthAsync().then(function() {
+      if (TVS_CLOUD.currentAccountId !== acc || !TVS_CLOUD.isReady()) return;
+      TVS_CLOUD.activeUnsubscribe = TVS_CLOUD.db.collection('tvs_device_registries').doc(acc)
+        .onSnapshot(function(doc) {
+          if (!doc.exists) return;
+          var data = doc.data() || {};
+          var reg = {
+            desktops: Array.isArray(data.desktops) ? data.desktops : [],
+            tablets: Array.isArray(data.tablets) ? data.tablets : [],
+            mobiles: Array.isArray(data.mobiles) ? data.mobiles : []
+          };
 
-        // Cập nhật giao diện local
-        if (typeof window.saveDeviceRegistry === 'function') {
-          window.saveDeviceRegistry(acc, reg);
-        }
-        if (typeof window.updateDeviceUI === 'function') {
-          window.updateDeviceUI();
-        }
-        if (typeof onSync === 'function') {
-          onSync(reg);
-        }
+          // Cập nhật giao diện local
+          if (typeof window.saveDeviceRegistry === 'function') {
+            window.saveDeviceRegistry(acc, reg);
+          }
+          if (typeof window.updateDeviceUI === 'function') {
+            window.updateDeviceUI();
+          }
+          if (typeof onSync === 'function') {
+            onSync(reg);
+          }
 
-        // KIỂM TRA XEM THIẾT BỊ HIỆN TẠI CÓ CÒN NẰM TRONG DANH SÁCH CHO PHÉP KHÔNG
-        if (curDevId) {
-          var allActive = [].concat(reg.desktops, reg.tablets, reg.mobiles);
-          var isStillAllowed = allActive.some(function(d) { return d.id === curDevId; });
+          // KIỂM TRA XEM THIẾT BỊ HIỆN TẠI CÓ CÒN NẰM TRONG DANH SÁCH CHO PHÉP KHÔNG
+          if (curDevId) {
+            var allActive = [].concat(reg.desktops, reg.tablets, reg.mobiles);
+            var isStillAllowed = allActive.some(function(d) { return d.id === curDevId; });
 
-          // Nếu trước đó thiết bị này từng hoạt động mà giờ bị xóa khỏi Cloud:
-          if (!isStillAllowed && allActive.length > 0) {
-            console.warn('🚨 [TVS Cloud] Thiết bị này đã bị thu hồi quyền từ xa bởi một thiết bị khác!');
-            if (typeof onRemoteLogout === 'function') {
-              onRemoteLogout();
-            } else if (typeof window.handleRemoteDeviceKick === 'function') {
-              window.handleRemoteDeviceKick();
+            // Nếu trước đó thiết bị này từng hoạt động mà giờ bị xóa khỏi Cloud:
+            if (!isStillAllowed && allActive.length > 0) {
+              console.warn('🚨 [TVS Cloud] Thiết bị này đã bị thu hồi quyền từ xa bởi một thiết bị khác!');
+              if (typeof onRemoteLogout === 'function') {
+                onRemoteLogout();
+              } else if (typeof window.handleRemoteDeviceKick === 'function') {
+                window.handleRemoteDeviceKick();
+              }
             }
           }
-        }
-      }, function(err) {
-        console.warn('⚠️ [TVS Cloud] Lỗi Realtime Listener Firestore:', err);
-      });
+        }, function(err) {
+          console.warn('⚠️ [TVS Cloud] Lỗi Realtime Listener Firestore:', err);
+        });
+    });
   };
 
   // =========================================================================
@@ -346,7 +352,10 @@
       return Promise.resolve(getFromLocalCache());
     }
 
-    return TVS_CLOUD.db.collection('tvs_students').doc(acc).get()
+    return TVS_CLOUD.ensureAuthAsync()
+      .then(function() {
+        return TVS_CLOUD.db.collection('tvs_students').doc(acc).get();
+      })
       .then(function(doc) {
         if (doc.exists) {
           var cloudData = doc.data() || {};
@@ -391,7 +400,10 @@
       updatedAt: window.firebase.firestore.FieldValue.serverTimestamp()
     };
 
-    return TVS_CLOUD.db.collection('tvs_students').doc(acc).set(payload, { merge: true })
+    return TVS_CLOUD.ensureAuthAsync()
+      .then(function() {
+        return TVS_CLOUD.db.collection('tvs_students').doc(acc).set(payload, { merge: true });
+      })
       .then(function() {
         console.log('☁️ [TVS Cloud] Đã đồng bộ hồ sơ học viên lên Google Cloud:', acc);
         return payload;
@@ -461,8 +473,11 @@
       return Promise.resolve({ success: false, error: 'Chưa thể kết nối máy chủ xác thực bản quyền. Vui lòng thử lại!' });
     }
 
-    // Tra cứu trực tiếp trên Firestore
-    return TVS_CLOUD.db.collection('tvs_license_keys').doc(code).get()
+    // Tra cứu trực tiếp trên Firestore (chờ phiên Firebase Auth sẵn sàng)
+    return TVS_CLOUD.ensureAuthAsync()
+      .then(function() {
+        return TVS_CLOUD.db.collection('tvs_license_keys').doc(code).get();
+      })
       .then(function(doc) {
         if (!doc.exists) {
           return {
@@ -483,7 +498,7 @@
           }
           return {
             success: false,
-            error: 'Mã kích hoạt "' + code + '" đã được kích hoạt cho học viên khác (' + (keyData.usedByName ? keyData.usedByName + ' - ' : '') + 'SĐT ' + keyData.usedByPhone + '). Mỗi mã chỉ kích hoạt 1 lần cho đúng 1 học viên duy nhất!'
+            error: 'Mã kích hoạt "' + code + '" đã được kích hoạt cho một tài khoản học viên khác. Mỗi mã chỉ kích hoạt 1 lần cho duy nhất 1 học viên!'
           };
         }
 
