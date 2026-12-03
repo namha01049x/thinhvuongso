@@ -7,6 +7,9 @@
 
   var TVS_CLOUD = {
     db: null,
+    auth: null,
+    authUser: null,
+    authReadyPromise: null,
     isInitialized: false,
     activeUnsubscribe: null,
     currentAccountId: null
@@ -50,7 +53,37 @@
       }
       TVS_CLOUD.db = window.firebase.firestore();
       TVS_CLOUD.isInitialized = true;
-      console.log('✅ [TVS Cloud] Đã kết nối thành công tới Google Firebase Firestore (Dự án: ' + cfg.projectId + ')');
+
+      // Khởi tạo Firebase Authentication (Anonymous fallback + Email/Password + Google)
+      if (typeof window.firebase.auth === 'function') {
+        TVS_CLOUD.auth = window.firebase.auth();
+        TVS_CLOUD.authReadyPromise = new Promise(function(resolve) {
+          var settled = false;
+          TVS_CLOUD.auth.onAuthStateChanged(function(user) {
+            TVS_CLOUD.authUser = user || null;
+            if (user) {
+              if (!settled) {
+                settled = true;
+                resolve(user);
+              }
+            } else if (!settled) {
+              TVS_CLOUD.auth.signInAnonymously()
+                .then(function(cred) {
+                  TVS_CLOUD.authUser = cred && cred.user ? cred.user : null;
+                  settled = true;
+                  resolve(TVS_CLOUD.authUser);
+                })
+                .catch(function(authErr) {
+                  console.warn('⚠️ [TVS Cloud] Không thể tạo phiên Firebase Auth ẩn danh:', authErr && authErr.message ? authErr.message : authErr);
+                  settled = true;
+                  resolve(null);
+                });
+            }
+          });
+        });
+      }
+
+      console.log('✅ [TVS Cloud] Đã kết nối thành công tới Google Firebase Firestore & Auth (Dự án: ' + cfg.projectId + ')');
       updateCloudIndicator(true, cfg.projectId);
       try {
         TVS_CLOUD.seedDefaultLicenseKeysAsync();
@@ -60,9 +93,65 @@
       console.error('❌ [TVS Cloud] Lỗi khởi tạo Firebase:', err);
       TVS_CLOUD.isInitialized = false;
       TVS_CLOUD.db = null;
+      TVS_CLOUD.auth = null;
+      TVS_CLOUD.authUser = null;
       updateCloudIndicator(false);
       return false;
     }
+  };
+
+  // 2b. Các hàm tiện ích Firebase Authentication (Anonymous / Google / Email-Password)
+  TVS_CLOUD.ensureAuthAsync = function() {
+    if (!TVS_CLOUD.auth) return Promise.resolve(null);
+    if (TVS_CLOUD.auth.currentUser) return Promise.resolve(TVS_CLOUD.auth.currentUser);
+    if (TVS_CLOUD.authReadyPromise) return TVS_CLOUD.authReadyPromise;
+    return TVS_CLOUD.auth.signInAnonymously()
+      .then(function(cred) {
+        TVS_CLOUD.authUser = cred && cred.user ? cred.user : null;
+        return TVS_CLOUD.authUser;
+      })
+      .catch(function() { return null; });
+  };
+
+  TVS_CLOUD.getCurrentAuthUser = function() {
+    return (TVS_CLOUD.auth && TVS_CLOUD.auth.currentUser) || TVS_CLOUD.authUser || null;
+  };
+
+  TVS_CLOUD.signInWithGoogle = function() {
+    if (!TVS_CLOUD.auth || typeof window.firebase.auth.GoogleAuthProvider !== 'function') {
+      return Promise.reject(new Error('Firebase Auth chưa sẵn sàng.'));
+    }
+    var provider = new window.firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    return TVS_CLOUD.auth.signInWithPopup(provider).then(function(result) {
+      TVS_CLOUD.authUser = result && result.user ? result.user : null;
+      return TVS_CLOUD.authUser;
+    });
+  };
+
+  TVS_CLOUD.signInWithEmail = function(email, password) {
+    if (!TVS_CLOUD.auth) return Promise.reject(new Error('Firebase Auth chưa sẵn sàng.'));
+    return TVS_CLOUD.auth.signInWithEmailAndPassword(String(email || '').trim(), String(password || ''))
+      .then(function(result) {
+        TVS_CLOUD.authUser = result && result.user ? result.user : null;
+        return TVS_CLOUD.authUser;
+      });
+  };
+
+  TVS_CLOUD.registerWithEmail = function(email, password) {
+    if (!TVS_CLOUD.auth) return Promise.reject(new Error('Firebase Auth chưa sẵn sàng.'));
+    return TVS_CLOUD.auth.createUserWithEmailAndPassword(String(email || '').trim(), String(password || ''))
+      .then(function(result) {
+        TVS_CLOUD.authUser = result && result.user ? result.user : null;
+        return TVS_CLOUD.authUser;
+      });
+  };
+
+  TVS_CLOUD.signOutAuth = function() {
+    if (!TVS_CLOUD.auth) return Promise.resolve();
+    return TVS_CLOUD.auth.signOut().then(function() {
+      TVS_CLOUD.authUser = null;
+    });
   };
 
   // 3. Kiểm tra trạng thái sẵn sàng của Cloud

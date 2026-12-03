@@ -1,5 +1,20 @@
 {
   "firestore": {
     "rules": "firestore.rules"
+  },
+  "auth": {
+    "providers": {
+      "anonymous": true,
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Thinh Vuong So",
+        "supportEmail": "haduka.14@gmail.com",
+        "authorizedRedirectUris": [
+          "https://thinhvuongso-academy.firebaseapp.com/__/auth/handler",
+          "https://trannamha.com/__/auth/handler",
+          "https://www.trannamha.com/__/auth/handler"
+        ]
+      }
+    }
   }
 }
